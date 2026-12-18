@@ -18,11 +18,7 @@ A lightweight Go library for colorful, terminal-aware message output with a cust
 go get github.com/isik13exe/msg
 ```
 
-Requires `golang.org/x/term`:
-
-```bash
-go get golang.org/x/term
-```
+Requires: No more requirements yippee
 
 ## Quick Start
 

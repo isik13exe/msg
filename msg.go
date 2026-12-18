@@ -7,8 +7,6 @@ import (
 	"reflect"
 	"runtime"
 	"strconv"
-
-	"golang.org/x/term"
 )
 
 // IsTerm is what decides if the ansi characters gets written to not
@@ -78,10 +76,8 @@ func FileSplitter(filename string) *Spliter {
 }
 
 // Check checks if the output is a terminal or pipe/file. It should be used before using color-based functions
-func Check() {
-	if !term.IsTerminal(int(os.Stdout.Fd())) {
-		IsTerm = false
-	}
+func Check() bool {
+	return IsTerminal(os.Stdout.Fd())
 }
 
 // Rgb create ansi character for the specified r(ed) g(reen) b(lue) values
