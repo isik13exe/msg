@@ -188,6 +188,7 @@ func (e *Entry) UnmarshalJSON(data []byte) error {
 
 type Logger struct {
 	out            *os.File
+	err            *os.File
 	jout           *os.File
 	jformat        bool
 	printer        *Printer
@@ -247,6 +248,7 @@ func (l *Logger) Close() error {
 func NewLogger(out *os.File) (*Logger, error) {
 	l := new(Logger)
 	l.out = out
+	l.err = nil
 	l.jout = nil
 	l.format = DEAFAULT_FORMAT
 	l.time_format = DEFAULT_TIME_FORMAT
@@ -276,6 +278,10 @@ func NewLogger(out *os.File) (*Logger, error) {
 	l.maxQueueSize = 10
 	l.queue = make(chan *Entry, l.maxQueueSize)
 	return l, nil
+}
+
+func (l *Logger) SetErr(err *os.File) {
+	l.err = err
 }
 
 func (l *Logger) SetFormat(format string) {
@@ -478,7 +484,8 @@ func (l *Logger) Jsonf(lvl Level, format string, data ...any) error {
 		buff.WriteString(Sprintf("    _{\n      \"level\": \"%\",\n", lvl.String()))
 		buff.WriteString(Sprintf("      \"times_format\": \"%\",\n", l.time_format))
 		buff.WriteString(Sprintf("      \"time\": \"%\",\n", l.parseTime(time.Now())))
-		buff.WriteString(Sprintf("      \"message\": \"%\"", l.replacer.Replace(l.printer.Sprintf(format, data...))))
+		msg := l.replacer.Replace(l.printer.Sprintf(format, data...))
+		buff.WriteString(Sprintf("      \"message\": \"%\"", msg))
 		buff.WriteString("\n    }")
 	} else {
 		buff.WriteString(Sprintf("{ \"level\": \"%\", ", lvl.String()))
@@ -567,10 +574,10 @@ func (l *Logger) build(lvl Level, format string, data ...any) string {
 	hour := strconv.Itoa(time.Now().Hour())
 	minute := strconv.Itoa(time.Now().Minute())
 	second := strconv.Itoa(time.Now().Second())
-	holder := strings.ReplaceAll(l.format, "yyyy", year)
+	holder := strings.ReplaceAll(l.format, "YYYY", year)
 	holder = strings.ReplaceAll(holder, "MM", month)
-	holder = strings.ReplaceAll(holder, "dd", day)
-	holder = strings.ReplaceAll(holder, "HH", hour)
+	holder = strings.ReplaceAll(holder, "DD", day)
+	holder = strings.ReplaceAll(holder, "hh", hour)
 	holder = strings.ReplaceAll(holder, "mm", minute)
 	holder = strings.ReplaceAll(holder, "ss", second)
 	holder = strings.ReplaceAll(holder, "month", monthName)
@@ -590,6 +597,10 @@ func (l *Logger) Logf(degree Level, format string, data ...any) error {
 }
 
 func (l *Logger) Logln(degree Level, data ...any) error {
+	if l.err != nil && (degree == ERROR || degree == FATAL) {
+		_, err := l.printer.Fprintln(l.err, l.build(degree, gen_format(data...), data...))
+		return err
+	}
 	_, err := l.printer.Fprintln(l.out, l.build(degree, gen_format(data...), data...))
 	return err
 }
@@ -1578,7 +1589,6 @@ func braces(f string) (Braces, error) {
 				return Braces{}, Errorf("didn't close brace at: %", i)
 			}
 			hold.Size++
-			i++
 			n, err := strconv.Atoi(string(nhold))
 			if err != nil {
 				return Braces{}, Errorf("found weird stuff in braces at: % , found %", i-2, strconv.Quote(string(nhold)))
