@@ -205,6 +205,7 @@ type Logger struct {
 	insertOrder    [][2]string
 }
 
+
 const (
 	// ALLOWED_FIELDS      = "dt, YYYY, MM, DD, hh, mm, ss, lvl, month, day"
 	DEAFAULT_FORMAT = "lvl YYYY-MM-DD hh:mm:ss dt"
