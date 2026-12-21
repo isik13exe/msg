@@ -1294,7 +1294,7 @@ func format(a any, deref bool) (string, error) {
 
 // format_v stringefies the data stored in reflec.Value v to be baked into the resulted string of interpol
 func format_v(v reflect.Value, deref bool) (string, error) {
-	//println(v.Kind().String())
+	// println(v.Kind().String())
 	var perr error = nil
 	switch v.Kind() {
 	case reflect.Pointer:
@@ -1330,7 +1330,7 @@ func format_v(v reflect.Value, deref bool) (string, error) {
 					return verr[0].String(), nil
 				}
 				sh, ferr := format_v(v.Elem(), false)
-				return "&(" + sh + ")", ferr
+				return sh, ferr
 			} else {
 				sh, ferr := format_v(v.Elem(), false)
 				return sh, ferr
