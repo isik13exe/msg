@@ -333,13 +333,13 @@ func (l *Logger) SetStmt(Stmt string) error {
 			sp = strings.TrimSpace(sp[:pariend])
 			switch ord {
 			case "level":
-				if ToLower(sp) == "string" {
+				if strings.ToLower(sp) == "string" {
 					l.insertOrder = append(l.insertOrder, [2]string{"level", "string"})
 				} else {
 					l.insertOrder = append(l.insertOrder, [2]string{"level", "number"})
 				}
 			case "time":
-				if ToLower(sp) != "unix" {
+				if strings.ToLower(sp) != "unix" {
 					l.insertOrder = append(l.insertOrder, [2]string{"time", sp})
 				} else {
 					l.insertOrder = append(l.insertOrder, [2]string{"time", "unix"})
@@ -1650,38 +1650,4 @@ func pos_print(f string, a ...any) (string, error) {
 	// fmt.Println("redused res:", raw_reduce(res))
 
 	return raw_reduce(res), nil
-}
-
-// ToLower is just a simpler version of strings.ToLower
-func ToLower(s string) string {
-	if s == "" {
-		return ""
-	}
-	res := []rune{}
-	diff := 'a' - 'A'
-	for _, v := range []rune(s) {
-		if v <= 'Z' && v >= 'A' {
-			res = append(res, v-diff)
-		} else {
-			res = append(res, v)
-		}
-	}
-	return string(res)
-}
-
-// ToUpper is just a simpler version of strings.ToUpper
-func ToUpper(s string) string {
-	if s == "" {
-		return ""
-	}
-	res := []rune{}
-	diff := 'a' - 'A'
-	for _, v := range []rune(s) {
-		if v <= 'z' && v >= 'a' {
-			res = append(res, v+diff)
-		} else {
-			res = append(res, v)
-		}
-	}
-	return string(res)
 }
